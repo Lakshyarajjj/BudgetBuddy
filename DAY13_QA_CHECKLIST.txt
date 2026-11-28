@@ -1,0 +1,38 @@
+BUDGETBUDDY — DAY 13 FUNCTIONAL QA
+
+AUTOMATED CHECKS COMPLETED
+[PASS] js/api.js syntax check (node --check)
+[PASS] js/script.js syntax check (node --check)
+[PASS] HTML parsed; 128 IDs checked; no duplicate IDs found.
+[PASS] HTML references js/api.js and js/script.js and css/style.css.
+[PASS] API client base URL configuration and trailing slash normalization.
+[PASS] JWT Authorization header and JSON request body.
+[PASS] GET/POST/PATCH/DELETE endpoint mappings tested with mocked fetch.
+[PASS] HTTP 401 clears the stored token and emits the session-expired event.
+[PASS] Non-JSON error responses are handled safely.
+[PASS] Configurable deployed API URL is supported.
+[PASS] Responsive CSS breakpoints exist at 1000px, 650px, and 400px.
+
+NOT VERIFIED IN THIS ENVIRONMENT
+- Real browser interaction / visual regression.
+- Live login and registration against the user's MongoDB backend.
+- Real create/edit/delete operations against the user's database.
+- Mobile device layout and production hosting.
+
+MANUAL END-TO-END TEST (RUN LOCALLY)
+1. Start the backend and confirm GET http://localhost:5000/api/health returns healthy.
+2. Open the frontend and sign in.
+3. Add an expense of ₹10. Confirm it appears on Dashboard and Transactions.
+4. Edit that expense. Refresh the page and confirm the edited value remains.
+5. Delete that expense. Refresh and confirm it stays deleted.
+6. Add income and confirm available balance updates correctly.
+7. Create a category budget and verify its progress changes after adding an expense in that category.
+8. Create a savings goal, add a contribution, refresh, and verify saved amount persists.
+9. Create a recurring payment, pause it, resume it, and verify status persists.
+10. Sign out and sign in again. Confirm only the signed-in account's data appears.
+11. Stop the backend temporarily. Confirm the sync bar reports an error; restart backend and use Retry.
+
+IMPORTANT
+- Use a disposable test transaction / goal / recurring item, or delete test records after testing.
+- Do not share JWT tokens, passwords, or database credentials in chat.
+- A test passing with mocked fetch validates frontend API request construction, not backend/database behavior.

@@ -5,11 +5,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#11111b">
+  <!-- Change this URL when deploying the backend. Local development uses port 5000. -->
+  <meta name="budgetbuddy-api-url" content="http://localhost:5000/api">
   <title>BudgetBuddy — Your Money, Your Rules</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script src="js/api.js" defer></script>
+  <script src="js/script.js" defer></script>
 </head>
 <body>
 
@@ -261,8 +266,13 @@
           <article class="stat-card"><span class="muted">Average expense</span><h3 id="insight-average">₹0</h3></article>
           <article class="stat-card"><span class="muted">Transactions</span><h3 id="insight-count">0</h3></article>
         </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="muted">vs. previous month</span><h3 id="insight-change">--</h3></article>
+          <article class="stat-card"><span class="muted">Daily average</span><h3 id="insight-daily-average">₹0</h3></article>
+          <article class="stat-card"><span class="muted">Month-end estimate</span><h3 id="insight-projection">₹0</h3></article>
+        </div>
         <section class="panel"><h2>What your money is telling you</h2><div id="insight-list" class="insight-list"></div></section>
-        <p class="muted disclaimer">These are rule-based educational insights generated from your local app data, not financial advice or an external AI service.</p>
+        <p class="muted disclaimer">Insights and the health indicator use transparent rules applied to your recorded data. They are educational estimates, not financial advice or an external AI service.</p>
       </section>
 
       <!-- SAVINGS -->
@@ -377,6 +387,6 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
+  
 </body>
 </html>

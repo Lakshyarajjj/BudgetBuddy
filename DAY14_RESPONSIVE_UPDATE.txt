@@ -1,0 +1,23 @@
+BUDGETBUDDY — DAY 14 RESPONSIVE UPDATE
+
+This update builds on the Day 13 QA package and changes only CSS.
+
+Included improvements:
+- Better small-screen navigation and horizontal scrolling.
+- Sticky mobile top bar and navigation with appropriate offsets.
+- Improved spacing and sizing for cards, stats, transaction rows, and forms.
+- Better handling of narrow screens and long financial values.
+- Scrollable modal dialogs on short screens.
+- Improved touch scrolling and tap behavior.
+- Reduced-motion accessibility support.
+
+INSTALLATION
+1. Back up your current frontend folder.
+2. Extract this ZIP.
+3. Replace index.html, css/style.css, js/api.js, and js/script.js with the included versions.
+4. Keep your backend unchanged.
+5. Test at desktop width, tablet width, and mobile width (360px / 390px).
+
+IMPORTANT
+This is a responsive CSS refinement, not a substitute for testing on real devices.
+No backend files or database schemas were changed.

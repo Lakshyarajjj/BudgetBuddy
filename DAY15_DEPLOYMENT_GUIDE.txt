@@ -1,0 +1,70 @@
+BUDGETBUDDY — DAY 15 FRONTEND DEPLOYMENT PREPARATION
+
+This package prepares the static frontend for Vercel or Netlify. It does NOT deploy the app and does NOT include the Node/Express backend.
+
+FILES
+- index.html, css/, js/: current frontend
+- vercel.json: Vercel static-site configuration and baseline response headers
+- netlify.toml: Netlify static-site configuration and baseline response headers
+
+STEP 1 — DEPLOY THE BACKEND FIRST
+Deploy the existing Node/Express backend to a Node-compatible hosting provider.
+Set its environment variables in the provider dashboard (never commit .env):
+- MONGO_URI (your MongoDB Atlas connection string)
+- JWT_SECRET (long, random secret; not the development value)
+- PORT (use process.env.PORT as provided by host)
+- Any other variables your existing backend reads
+
+Confirm these endpoints on the deployed backend:
+- GET /api/health
+- POST /api/auth/register
+- POST /api/auth/login
+
+The deployed backend must use HTTPS. Configure Express CORS to allow the exact frontend production origin. Do not use wildcard origins with credentialed requests. This frontend sends bearer tokens in the Authorization header.
+
+STEP 2 — SET THE FRONTEND API URL
+Before deploying, open index.html and change:
+<meta name="budgetbuddy-api-url" content="http://localhost:5000/api">
+to:
+<meta name="budgetbuddy-api-url" content="https://YOUR-BACKEND-DOMAIN/api">
+Replace the example with the actual deployed backend URL. Do not leave localhost in the production build.
+
+STEP 3 — DEPLOY THE FRONTEND
+VERCEL:
+1. Import the frontend folder/repository in Vercel.
+2. Framework preset: Other.
+3. Build command: leave empty.
+4. Output directory: .
+5. Deploy.
+
+NETLIFY:
+1. Add a new site and deploy the frontend folder/repository.
+2. Build command: leave empty.
+3. Publish directory: .
+4. Deploy.
+
+STEP 4 — PRODUCTION SMOKE TEST
+- Open the HTTPS frontend URL.
+- Register a fresh test account.
+- Sign out and sign back in.
+- Add a small test expense; confirm it appears on Dashboard and Transactions.
+- Refresh; confirm it persists.
+- Edit and delete the test expense.
+- Create a budget and a savings goal.
+- Confirm one user's records are never visible to another account.
+- Check browser DevTools Console and Network for CORS, 401, 404, and 500 errors.
+
+SECURITY / RELEASE GATES
+- Never put MongoDB credentials or JWT_SECRET in frontend files.
+- Use a strong production JWT_SECRET and HTTPS for both frontend and backend.
+- Verify every finance endpoint enforces authentication and scopes database queries to req.userId.
+- Check that user data cannot be read/changed by swapping record IDs (IDOR test).
+- Confirm production CORS allows only your deployed frontend origin.
+- Confirm recurring-payment scheduler does not run multiple copies unexpectedly if the hosting platform scales to multiple instances.
+- Add backups and review MongoDB Atlas network access rules before public launch.
+
+LIMITATIONS / STATUS
+- Frontend deployment configuration only; no backend code or hosting credentials were supplied in this package.
+- No live deployment has been performed.
+- No production API URL is known, so index.html still defaults to localhost until you replace it.
+- The security checks above are required before inviting real users.
