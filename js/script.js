@@ -1421,13 +1421,13 @@ const percent = Math.min(
                 </div>
 
                 <div class="goal-actions">
-                  <input
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    placeholder="Add amount"
-                    id="contribute-${goal.id}"
-                  >
+                <input
+  type="number"
+  min="0.01"
+  step="any"
+  placeholder="Add amount"
+  id="contribute-${goal.id}"
+>
 
                   <button
                     class="secondary-button"
