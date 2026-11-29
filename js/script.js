@@ -99,8 +99,17 @@ function saveData() {
 // Savings goals store their contributed amount
 // in the "saved" property, not the "amount" property.
 
+
 function totalSaved() {
-  return data.goals.reduce((total, goal) => total + Number(goal.saved || 0), 0);
+  const totalPaise = data.goals.reduce((total, goal) => {
+    const amount = Number(goal.saved || 0);
+
+    if (!Number.isFinite(amount)) return total;
+
+    return total + Math.round(amount * 100);
+  }, 0);
+
+  return totalPaise / 100;
 }
 
 // FIX 2:
