@@ -2823,112 +2823,143 @@ authForm.hidden = false;
     };
   }
 
-  async function loadDatabaseData() {
-    if (loading) return;
-    if (!API.getToken()) {
-      statusBar.hidden = true;
-      return;
-    }
-    statusBar.hidden = false;
-    loading = true;
-    setSyncStatus("loading", "Syncing your financial data…");
+async function loadDatabaseData() {
+  if (loading) return;
 
-    try {
-      const localBackupKey = "budgetBuddyPreBackendBackup";
-      if (!localStorage.getItem(localBackupKey)) {
-        localStorage.setItem(localBackupKey, JSON.stringify(data));
-              }
-
-      const [transactionResponse, budgetResponse, goalResponse, recurringResponse] =
-        await Promise.all([
-          API.getTransactions(),
-          API.getBudgets(currentMonth()),
-          API.getGoals(),
-          API.getRecurring()
-        ]);
-
-      const transactions = extractArray(transactionResponse, ["transactions", "data"]);
-      const budgets = extractArray(budgetResponse, ["budgets", "data"]);
-      const goals = extractArray(goalResponse, ["goals", "data"]);
-      const recurring = extractArray(recurringResponse, [
-        "recurring",
-        "payments",
-        "recurringPayments",
-        "data"
-      ]);
-
-      // The UI uses "title" for transaction names.
-      data.expenses = transactions
-        .filter(item => item.type === "expense")
-        .map(item => ({
-          id: String(item._id || item.id),
-          title: item.title || item.name || "Expense",
-          amount: Number(item.amount) || 0,
-          category: item.category || "Other",
-          date: dateOnly(item.date),
-          notes: item.note || item.notes || ""
-        }));
-
-      data.incomes = transactions
-        .filter(item => item.type === "income")
-        .map(item => ({
-          id: String(item._id || item.id),
-          title: item.title || item.name || "Income",
-          amount: Number(item.amount) || 0,
-          category: item.category || "Other",
-          date: dateOnly(item.date),
-          notes: item.note || item.notes || ""
-        }));
-
-      const overallBudget = budgets.find(item => item.category === "Overall");
-      data.monthlyBudget = overallBudget
-        ? Number(overallBudget.limitAmount) || 0
-        : 0;
-
-      // The UI expects title, target, saved and date.
-      data.goals = goals.map(goal => ({
-        id: String(goal._id || goal.id),
-        title: goal.name || goal.title || "Savings goal",
-        target: Number(goal.targetAmount ?? goal.target) || 0,
-        saved: Number(goal.savedAmount ?? goal.saved) || 0,
-        date: dateOnly(goal.deadline || goal.date)
-      }));
-
-      // The UI expects title, frequency and date.
-      data.recurring = recurring.map(item => ({
-        id: String(item._id || item.id),
-        title: item.name || item.title || "Recurring payment",
-        amount: Number(item.amount) || 0,
-        frequency: String(item.frequency || "monthly").replace(
-          /^\w/,
-          character => character.toUpperCase()
-        ),
-        date: dateOnly(item.nextDueDate || item.nextDate),
-        active: item.active !== false
-      }));
-
-      saveData();
-      renderAll();
-
-      const syncedAt = new Intl.DateTimeFormat("en-IN", {
-        hour: "2-digit", minute: "2-digit"
-      }).format(new Date());
-      setSyncStatus("connected", "Your data is synced with MongoDB.", `Last synced ${syncedAt}`);
-      console.log("BudgetBuddy records loaded from MongoDB.", {
-        expenses: data.expenses.length,
-        incomes: data.incomes.length,
-        budgets: budgets.length,
-        goals: data.goals.length,
-        recurring: data.recurring.length
-      });
-    } catch (error) {
-      console.error("Database synchronization failed:", error);
-      setSyncStatus("error", error.message || "Could not sync your cloud data.");
-      toast(error.message || "Could not load your cloud data. Please retry.");
-    } finally {
-      loading = false;
-    }
+  // Stop if the user is not logged in.
+  if (!API.getToken()) {
+    return;
   }
+
+  loading = true;
+  setSyncStatus("loading", "Syncing your financial data…");
+
+  try {
+    const localBackupKey = "budgetBuddyPreBackendBackup";
+
+    if (!localStorage.getItem(localBackupKey)) {
+      localStorage.setItem(localBackupKey, JSON.stringify(data));
+    }
+
+    const [
+      transactionResponse,
+      budgetResponse,
+      goalResponse,
+      recurringResponse
+    ] = await Promise.all([
+      API.getTransactions(),
+      API.getBudgets(currentMonth()),
+      API.getGoals(),
+      API.getRecurring()
+    ]);
+
+    const transactions = extractArray(transactionResponse, [
+      "transactions", "data"
+    ]);
+
+    const budgets = extractArray(budgetResponse, [
+      "budgets", "data"
+    ]);
+
+    const goals = extractArray(goalResponse, [
+      "goals", "data"
+    ]);
+
+    const recurring = extractArray(recurringResponse, [
+      "recurring",
+      "payments",
+      "recurringPayments",
+      "data"
+    ]);
+
+    data.expenses = transactions
+      .filter(item => item.type === "expense")
+      .map(item => ({
+        id: String(item._id || item.id),
+        title: item.title || item.name || "Expense",
+        amount: Number(item.amount) || 0,
+        category: item.category || "Other",
+        date: dateOnly(item.date),
+        notes: item.note || item.notes || ""
+      }));
+
+    data.incomes = transactions
+      .filter(item => item.type === "income")
+      .map(item => ({
+        id: String(item._id || item.id),
+        title: item.title || item.name || "Income",
+        amount: Number(item.amount) || 0,
+        category: item.category || "Other",
+        date: dateOnly(item.date),
+        notes: item.note || item.notes || ""
+      }));
+
+    const overallBudget = budgets.find(
+      item => item.category === "Overall"
+    );
+
+    data.monthlyBudget = overallBudget
+      ? Number(overallBudget.limitAmount) || 0
+      : 0;
+
+    data.goals = goals.map(goal => ({
+      id: String(goal._id || goal.id),
+      title: goal.name || goal.title || "Savings goal",
+      target: Number(goal.targetAmount ?? goal.target) || 0,
+      saved: Number(goal.savedAmount ?? goal.saved) || 0,
+      date: dateOnly(goal.deadline || goal.date)
+    }));
+
+    data.recurring = recurring.map(item => ({
+      id: String(item._id || item.id),
+      title: item.name || item.title || "Recurring payment",
+      amount: Number(item.amount) || 0,
+      frequency: String(item.frequency || "monthly").replace(
+        /^\w/,
+        character => character.toUpperCase()
+      ),
+      date: dateOnly(item.nextDueDate || item.nextDate),
+      active: item.active !== false
+    }));
+
+    saveData();
+    renderAll();
+
+    const syncedAt = new Intl.DateTimeFormat("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(new Date());
+
+    setSyncStatus(
+      "connected",
+      "Your data is synced with MongoDB.",
+      `Last synced ${syncedAt}`
+    );
+
+    console.log("BudgetBuddy records loaded from MongoDB.", {
+      expenses: data.expenses.length,
+      incomes: data.incomes.length,
+      budgets: budgets.length,
+      goals: data.goals.length,
+      recurring: data.recurring.length
+    });
+
+  } catch (error) {
+    console.error("Database synchronization failed:", error);
+
+    setSyncStatus(
+      "error",
+      error.message || "Could not sync your cloud data."
+    );
+
+    toast(
+      error.message || "Could not load your cloud data. Please retry."
+    );
+
+  } finally {
+    loading = false;
+  }
+}
 
   // Save expense and income using the real form field IDs from index.html.
   document.addEventListener("submit", async event => {
