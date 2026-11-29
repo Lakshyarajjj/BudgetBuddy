@@ -1034,3 +1034,9 @@ select:focus {
   display: none !important;
 }
 
+/* Prevent dashboard flash during authentication check */
+body.bb-auth-checking .main-content,
+body.bb-auth-checking .topbar,
+body.bb-auth-checking .main-nav {
+  visibility: hidden !important;
+}
