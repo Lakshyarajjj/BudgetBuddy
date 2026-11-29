@@ -37,46 +37,49 @@ const getTotal = (records, type) => {
 // RECURRING PAYMENT AUTOMATION
 // ==========================================
 
+
 const addRecurringInterval = (date, frequency) => {
   const next = new Date(date);
 
   if (frequency === "weekly") {
-    next.setDate(next.getDate() + 7);
+    next.setUTCDate(next.getUTCDate() + 7);
     return next;
   }
 
-  // Preserve the day of the month where possible.
-  // For example, January 31 becomes February 28/29.
-  const originalDay = next.getDate();
+  const originalDay = next.getUTCDate();
 
   if (frequency === "monthly") {
-    next.setDate(1);
-    next.setMonth(next.getMonth() + 1);
+    next.setUTCDate(1);
+    next.setUTCMonth(next.getUTCMonth() + 1);
 
     const lastDay = new Date(
-      next.getFullYear(),
-      next.getMonth() + 1,
-      0,
-    ).getDate();
+      Date.UTC(
+        next.getUTCFullYear(),
+        next.getUTCMonth() + 1,
+        0
+      )
+    ).getUTCDate();
 
-    next.setDate(Math.min(originalDay, lastDay));
+    next.setUTCDate(Math.min(originalDay, lastDay));
     return next;
   }
 
   if (frequency === "yearly") {
-    const originalMonth = next.getMonth();
+    const originalMonth = next.getUTCMonth();
 
-    next.setDate(1);
-    next.setFullYear(next.getFullYear() + 1);
-    next.setMonth(originalMonth);
+    next.setUTCDate(1);
+    next.setUTCFullYear(next.getUTCFullYear() + 1);
+    next.setUTCMonth(originalMonth);
 
     const lastDay = new Date(
-      next.getFullYear(),
-      originalMonth + 1,
-      0,
-    ).getDate();
+      Date.UTC(
+        next.getUTCFullYear(),
+        originalMonth + 1,
+        0
+      )
+    ).getUTCDate();
 
-    next.setDate(Math.min(originalDay, lastDay));
+    next.setUTCDate(Math.min(originalDay, lastDay));
     return next;
   }
 
