@@ -2774,33 +2774,13 @@ initialize();
   let loading = false;
 
   // Persistent connection status so a failed sync is visible, not just a toast.
-  const statusBar = document.createElement("section");
-  statusBar.id = "bb-sync-status";
-  statusBar.className = "bb-sync-status";
-  statusBar.setAttribute("role", "status");
-  statusBar.setAttribute("aria-live", "polite");
-  statusBar.innerHTML = `
-    <span class="bb-sync-dot" aria-hidden="true"></span>
-    <span class="bb-sync-message">Connecting to your account…</span>
-    <span class="bb-sync-time"></span>
-    <button type="button" class="bb-sync-retry" hidden>Retry</button>
-  `;
-  const mainContent = document.querySelector(".main-content");
-  if (mainContent) mainContent.prepend(statusBar);
-
+   // Sync status is kept internal; no visible banner is created.
   function setSyncStatus(state, message, time = "") {
-    statusBar.dataset.state = state;
-    statusBar.querySelector(".bb-sync-message").textContent = message;
-    statusBar.querySelector(".bb-sync-time").textContent = time;
-    statusBar.querySelector(".bb-sync-retry").hidden = state !== "error";
+    console.log(`[BudgetBuddy Sync: ${state}] ${message}`, time);
   }
 
-  statusBar.querySelector(".bb-sync-retry").addEventListener("click", () => {
-    loadDatabaseData();
-  });
-
   window.addEventListener("budgetbuddy:session-expired", () => {
-    setSyncStatus("error", "Your session expired. Please sign in again.");
+    toast("Your session expired. Please sign in again.");
   });
 
   function extractArray(response, keys) {
