@@ -1040,3 +1040,38 @@ body.bb-auth-checking .topbar,
 body.bb-auth-checking .main-nav {
   visibility: hidden !important;
 }
+
+.bb-site-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 22px 0;
+  margin-top: 40px;
+  border-top: 1px solid rgba(255,255,255,.08);
+  color: #9292a8;
+  font-size: 12px;
+}
+
+.bb-site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.bb-site-footer a {
+  color: #b69cff;
+  text-decoration: none;
+}
+
+.bb-site-footer a:hover {
+  color: white;
+}
+
+@media (max-width: 600px) {
+  .bb-site-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
