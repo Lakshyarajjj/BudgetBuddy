@@ -26,8 +26,19 @@ const money = (amount) =>
     maximumFractionDigits: 2,
   }).format(Number(amount) || 0);
 
-const sum = (list) =>
-  list.reduce((total, item) => total + Number(item.amount || 0), 0);
+
+// Accurate financial sum using integer paise.
+const sum = (list) => {
+  const totalPaise = list.reduce((total, item) => {
+    const amount = Number(item.amount || 0);
+
+    if (!Number.isFinite(amount)) return total;
+
+    return total + Math.round(amount * 100);
+  }, 0);
+
+  return totalPaise / 100;
+};
 
 const escapeHTML = (value) =>
   String(value ?? "").replace(
