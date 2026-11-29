@@ -2007,12 +2007,14 @@ initialize();
 ========================================== */
 
 (function initializeBudgetBuddyAuth() {
+   document.body.classList.add("bb-auth-checking");
   const API = window.BudgetBuddyAPI;
 
   if (!API) {
-    console.error("BudgetBuddy API client not loaded.");
-    return;
-  }
+  console.error("BudgetBuddy API client not loaded.");
+  document.body.classList.remove("bb-auth-checking");
+  return;
+}
 
   // Prevent duplicate authentication overlays.
   if (document.getElementById("bb-auth-overlay")) return;
@@ -2498,7 +2500,12 @@ initialize();
     </div>
   `;
 
-  document.body.appendChild(overlay);
+document.body.appendChild(overlay);
+
+// Don't show the login screen while restoring an existing session.
+if (API.getToken()) {
+  overlay.style.display = "none";
+}
 
   /* ---------- ELEMENT REFERENCES ---------- */
 
@@ -2666,6 +2673,7 @@ initialize();
     );
 
     console.log("BudgetBuddy authentication successful.");
+     document.body.classList.remove("bb-auth-checking");
   }
 
   /* ---------- LOGIN / SIGNUP FORM ---------- */
@@ -2721,8 +2729,11 @@ initialize();
 
   /* ---------- RESTORE EXISTING SESSION ---------- */
 
-  async function checkExistingSession() {
-    if (!API.getToken()) return;
+ async function checkExistingSession() {
+  if (!API.getToken()) {
+    document.body.classList.remove("bb-auth-checking");
+    return;
+  }
 
     title.textContent = "Welcome back 👋";
     description.textContent = "Restoring your session...";
@@ -2742,9 +2753,13 @@ initialize();
     } catch (error) {
       console.warn("Saved session is invalid:", error);
 
-      API.clearToken();
+API.clearToken();
 
-      authForm.hidden = false;
+// Show login only when the saved session is invalid.
+overlay.style.display = "grid";
+document.body.classList.remove("bb-auth-checking");
+
+authForm.hidden = false;
       switchBox.hidden = false;
       $("bb-landing-login").hidden = false;
 
