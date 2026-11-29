@@ -335,59 +335,80 @@ router.get("/dashboard", async (req, res) => {
 // CREATE OR UPDATE BUDGET
 // POST /api/budgets
 
-router.post("/budgets", async (req, res) => {
-  try {
-    const { category, limitAmount, month } = req.body;
 
-    const budgetMonth = month || getMonthKey();
+router.post("/recurring", async (req, res) => {
+  try {
+    const { name, amount, category, frequency, nextDueDate } = req.body;
+
+    const validFrequencies = ["weekly", "monthly", "yearly"];
 
     if (
-      !category ||
-      typeof category !== "string" ||
-      !isValidAmount(limitAmount) ||
-      !/^\d{4}-(0[1-9]|1[0-2])$/.test(budgetMonth)
+      !name ||
+      typeof name !== "string" ||
+      name.trim().length < 2 ||
+      !isValidAmount(amount) ||
+      !validFrequencies.includes(frequency) ||
+      !nextDueDate ||
+      typeof nextDueDate !== "string"
     ) {
       return res.status(400).json({
         success: false,
-        message: "Provide a valid category, amount and month.",
+        message: "Provide valid recurring payment details.",
       });
     }
 
-    const budget = await Budget.findOneAndUpdate(
-      {
-        userId: req.userId,
-        category: category.trim(),
-        month: budgetMonth,
-      },
-      {
-        $set: {
-          limitAmount,
-        },
-        $setOnInsert: {
-          userId: req.userId,
-          category: category.trim(),
-          month: budgetMonth,
-        },
-      },
-      {
-        new: true,
-        upsert: true,
-        runValidators: true,
-        setDefaultsOnInsert: true,
-      },
-    );
+    let dueDate;
 
-    res.status(200).json({
+    // Treat date-picker values as calendar dates in UTC.
+    // This prevents timezone conversion from changing the date.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(nextDueDate)) {
+      const [year, month, day] = nextDueDate.split("-").map(Number);
+
+      dueDate = new Date(Date.UTC(year, month - 1, day));
+
+      const isValidCalendarDate =
+        dueDate.getUTCFullYear() === year &&
+        dueDate.getUTCMonth() === month - 1 &&
+        dueDate.getUTCDate() === day;
+
+      if (!isValidCalendarDate) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid recurring payment date.",
+        });
+      }
+    } else {
+      dueDate = new Date(nextDueDate);
+
+      if (Number.isNaN(dueDate.getTime())) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid recurring payment date.",
+        });
+      }
+    }
+
+    const payment = await RecurringPayment.create({
+      userId: req.userId,
+      name: name.trim(),
+      amount: Math.round(Number(amount) * 100) / 100,
+      category: category || "Other",
+      frequency,
+      nextDueDate: dueDate,
+      active: true,
+    });
+
+    return res.status(201).json({
       success: true,
-      message: "Budget saved successfully.",
-      budget,
+      message: "Recurring payment saved.",
+      payment,
     });
   } catch (error) {
-    console.error("Save budget error:", error);
+    console.error("Create recurring payment error:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      message: "Unable to save budget.",
+      message: "Unable to save recurring payment.",
     });
   }
 });
