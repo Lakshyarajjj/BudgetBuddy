@@ -2086,40 +2086,77 @@ initialize();
 
   const overlay = document.createElement("div");
   overlay.id = "bb-auth-overlay";
-  overlay.innerHTML = `
-    <div id="bb-auth-card">
-      <div style="font-size:13px;color:#b69cff;font-weight:700;letter-spacing:2px">
-        BUDGETBUDDY
-      </div>
-      <h1 id="bb-auth-title">Welcome back 👋</h1>
-      <p id="bb-auth-description">Sign in to access your personal financial dashboard.</p>
 
-      <form id="bb-auth-form">
-        <div id="bb-auth-name-wrap" hidden>
-          <label>Your name
-            <input id="bb-auth-name" type="text" maxlength="40" autocomplete="name">
-          </label>
-        </div>
-
-        <label>Email address
-          <input id="bb-auth-email" type="email" required autocomplete="email">
-        </label>
-
-        <label>Password
-          <input id="bb-auth-password" type="password" required minlength="8"
-            autocomplete="current-password">
-        </label>
-
-        <button id="bb-auth-submit" type="submit">Sign in</button>
-        <p id="bb-auth-error" role="alert"></p>
-      </form>
-
-      <div id="bb-auth-switch">
-        New to BudgetBuddy?
-        <button type="button" id="bb-auth-toggle">Create an account</button>
-      </div>
+<div id="bb-auth-layout">
+  <section id="bb-landing">
+    <div class="bb-landing-brand">
+      <span class="bb-landing-logo">B</span>
+      <span>Budget<span>Buddy</span></span>
     </div>
-  `;
+
+    <div class="bb-landing-content">
+      <span class="bb-landing-pill">✦ MADE FOR STUDENT LIFE</span>
+
+      <h1>Make your money<br> <span>make sense.</span></h1>
+
+      <p class="bb-landing-description">
+        Your money, your rules. Track expenses, plan budgets
+        and build better financial habits — all in one place.
+      </p>
+
+      <button type="button" id="bb-landing-signup">
+        Get started for free <span>→</span>
+      </button>
+
+      <p class="bb-landing-note">No complicated spreadsheets. Just smarter money habits.</p>
+    </div>
+
+    <div class="bb-landing-features">
+      <div><span>◈</span><strong>Track spending</strong><small>Know where every rupee goes.</small></div>
+      <div><span>◎</span><strong>Set budgets</strong><small>Stay in control of your money.</small></div>
+      <div><span>↗</span><strong>Build savings</strong><small>Make progress towards your goals.</small></div>
+    </div>
+
+    <p class="bb-landing-footer">BUDGETBUDDY © 2026 · YOUR FINANCIAL COMPANION</p>
+  </section>
+
+  <div id="bb-auth-card">
+    <div class="bb-auth-heading">
+      <span class="bb-auth-small-brand">BUDGETBUDDY ACCOUNT</span>
+      <h2 id="bb-auth-title">Welcome back 👋</h2>
+      <p id="bb-auth-description">Sign in to access your personal financial dashboard.</p>
+    </div>
+
+    <form id="bb-auth-form">
+      <div id="bb-auth-name-wrap" hidden>
+        <label>Your name
+          <input id="bb-auth-name" type="text" maxlength="40" autocomplete="name">
+        </label>
+      </div>
+
+      <label>Email address
+        <input id="bb-auth-email" type="email" required autocomplete="email" placeholder="you@example.com">
+      </label>
+
+      <label>Password
+        <input id="bb-auth-password" type="password" required minlength="8"
+          autocomplete="current-password" placeholder="At least 8 characters">
+      </label>
+
+      <button id="bb-auth-submit" type="submit">Sign in</button>
+      <p id="bb-auth-error" role="alert"></p>
+    </form>
+
+    <div id="bb-auth-switch">
+      New to BudgetBuddy?
+      <button type="button" id="bb-auth-toggle">Create an account</button>
+    </div>
+
+    <button type="button" id="bb-landing-login">Already have an account? Sign in</button>
+    <p class="bb-auth-terms">By continuing, you agree to use BudgetBuddy responsibly. Your financial records are personal.</p>
+  </div>
+</div>
+
 
   document.body.appendChild(overlay);
 
