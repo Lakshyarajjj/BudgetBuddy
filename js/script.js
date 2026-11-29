@@ -2000,6 +2000,12 @@ initialize();
    BUDGETBUDDY — BACKEND AUTHENTICATION UI
 ========================================== */
 
+
+/* ==========================================
+   BUDGETBUDDY — BACKEND AUTHENTICATION UI
+   Corrected landing page, login and signup
+========================================== */
+
 (function initializeBudgetBuddyAuth() {
   const API = window.BudgetBuddyAPI;
 
@@ -2008,7 +2014,15 @@ initialize();
     return;
   }
 
+  // Prevent duplicate authentication overlays.
+  if (document.getElementById("bb-auth-overlay")) return;
+
+  /* ---------- AUTHENTICATION STYLES ---------- */
+
   const style = document.createElement("style");
+
+  style.id = "bb-auth-styles";
+
   style.textContent = `
     #bb-auth-overlay {
       position: fixed;
@@ -2016,13 +2030,160 @@ initialize();
       z-index: 99999;
       display: grid;
       place-items: center;
-      padding: 20px;
-      background: rgba(7, 7, 18, .96);
+      overflow-y: auto;
+      box-sizing: border-box;
+      padding: 24px;
+      background: rgba(7, 7, 18, .97);
       backdrop-filter: blur(14px);
       font-family: inherit;
     }
+
+    #bb-auth-layout {
+      width: min(1180px, 100%);
+      min-height: 620px;
+      display: grid;
+      grid-template-columns: 1fr 410px;
+      align-items: center;
+      gap: 45px;
+      margin: auto;
+    }
+
+    #bb-landing {
+      min-width: 0;
+      padding: 35px 10px;
+      color: white;
+    }
+
+    .bb-landing-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -.8px;
+    }
+
+    .bb-landing-brand > span:last-child > span {
+      color: #b69cff;
+    }
+
+    .bb-landing-logo {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg,#7958ff,#c35be9);
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .bb-landing-content {
+      max-width: 620px;
+      margin-top: 90px;
+    }
+
+    .bb-landing-pill {
+      display: inline-block;
+      padding: 9px 14px;
+      border: 1px solid rgba(182,156,255,.3);
+      border-radius: 30px;
+      background: rgba(155,120,255,.1);
+      color: #c4aaff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .bb-landing-content h1 {
+      margin: 24px 0 18px;
+      font-size: clamp(42px, 5.5vw, 70px);
+      line-height: 1.05;
+      letter-spacing: -3px;
+    }
+
+    .bb-landing-content h1 span {
+      color: #b69cff;
+    }
+
+    .bb-landing-description {
+      max-width: 490px;
+      color: #aaa9bd;
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    #bb-landing-signup {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 22px;
+      padding: 16px 23px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(110deg,#7958ff,#bd58e9);
+      color: white;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .2s, opacity .2s;
+    }
+
+    #bb-landing-signup:hover {
+      transform: translateY(-3px);
+      opacity: .9;
+    }
+
+    .bb-landing-note {
+      margin-top: 15px;
+      color: #85849b;
+      font-size: 12px;
+    }
+
+    .bb-landing-features {
+      display: grid;
+      grid-template-columns: repeat(3,minmax(0,1fr));
+      gap: 15px;
+      margin-top: 65px;
+    }
+
+    .bb-landing-features > div {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 15px;
+      background: rgba(255,255,255,.035);
+    }
+
+    .bb-landing-features > div > span {
+      color: #b69cff;
+      font-size: 24px;
+    }
+
+    .bb-landing-features strong {
+      color: white;
+      font-size: 13px;
+    }
+
+    .bb-landing-features small {
+      color: #9695aa;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .bb-landing-footer {
+      margin-top: 55px;
+      color: #77768c;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+    }
+
     #bb-auth-card {
-      width: min(100%, 430px);
+      box-sizing: border-box;
+      width: 100%;
       padding: 34px;
       border: 1px solid rgba(255,255,255,.12);
       border-radius: 22px;
@@ -2030,14 +2191,31 @@ initialize();
       color: #fff;
       box-shadow: 0 25px 80px rgba(0,0,0,.4);
     }
-    #bb-auth-card h1 { margin: 0 0 8px; font-size: 29px; }
-    #bb-auth-card p { color: #aaa9bd; line-height: 1.5; }
+
+    .bb-auth-small-brand {
+      color: #b69cff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.7px;
+    }
+
+    #bb-auth-card h2 {
+      margin: 15px 0 8px;
+      font-size: 27px;
+    }
+
+    #bb-auth-card p {
+      color: #aaa9bd;
+      line-height: 1.6;
+    }
+
     #bb-auth-card label {
       display: block;
       margin-top: 17px;
       color: #ddd;
       font-size: 13px;
     }
+
     #bb-auth-card input {
       box-sizing: border-box;
       width: 100%;
@@ -2050,7 +2228,11 @@ initialize();
       font: inherit;
       outline: none;
     }
-    #bb-auth-card input:focus { border-color: #9b78ff; }
+
+    #bb-auth-card input:focus {
+      border-color: #9b78ff;
+    }
+
     #bb-auth-submit {
       width: 100%;
       margin-top: 24px;
@@ -2062,149 +2244,399 @@ initialize();
       font-weight: 700;
       cursor: pointer;
     }
-    #bb-auth-submit:disabled { opacity: .6; cursor: wait; }
+
+    #bb-auth-submit:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
     #bb-auth-switch {
       margin-top: 18px;
       text-align: center;
-      font-size: 14px;
+      color: #aaa9bd;
+      font-size: 13px;
     }
+
     #bb-auth-switch button {
+      padding: 5px;
       border: 0;
       background: none;
       color: #b69cff;
       cursor: pointer;
       font: inherit;
+      font-weight: 700;
     }
+
+    #bb-landing-login {
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      padding: 11px;
+      border: 1px solid rgba(182,156,255,.3);
+      border-radius: 10px;
+      background: transparent;
+      color: #c4aaff;
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+    }
+
+    .bb-auth-terms {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 10px;
+    }
+
     #bb-auth-error {
       min-height: 20px;
       margin-top: 12px;
       color: #ff8585 !important;
       font-size: 13px;
     }
+
+    @media (max-width: 850px) {
+      #bb-auth-layout {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+        gap: 15px;
+      }
+
+      #bb-landing {
+        padding: 15px 5px;
+      }
+
+      .bb-landing-content {
+        margin-top: 35px;
+      }
+
+      .bb-landing-content h1 {
+        font-size: 45px;
+      }
+
+      .bb-landing-features {
+        margin-top: 30px;
+      }
+
+      .bb-landing-footer {
+        margin-top: 25px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #bb-auth-overlay {
+        padding: 14px;
+      }
+
+      #bb-auth-card {
+        padding: 23px;
+      }
+
+      .bb-landing-features {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .bb-landing-features > div {
+        padding: 11px;
+      }
+
+      .bb-landing-content h1 {
+        font-size: 39px;
+      }
+    }
   `;
+
   document.head.appendChild(style);
+
+  /* ---------- CREATE AUTHENTICATION OVERLAY ---------- */
 
   const overlay = document.createElement("div");
   overlay.id = "bb-auth-overlay";
 
-<div id="bb-auth-layout">
-  <section id="bb-landing">
-    <div class="bb-landing-brand">
-      <span class="bb-landing-logo">B</span>
-      <span>Budget<span>Buddy</span></span>
-    </div>
+  // IMPORTANT: HTML must be assigned as a template string.
+  overlay.innerHTML = `
+    <div id="bb-auth-layout">
 
-    <div class="bb-landing-content">
-      <span class="bb-landing-pill">✦ MADE FOR STUDENT LIFE</span>
+      <section id="bb-landing">
 
-      <h1>Make your money<br> <span>make sense.</span></h1>
+        <div class="bb-landing-brand">
+          <span class="bb-landing-logo">B</span>
+          <span>Budget<span>Buddy</span></span>
+        </div>
 
-      <p class="bb-landing-description">
-        Your money, your rules. Track expenses, plan budgets
-        and build better financial habits — all in one place.
-      </p>
+        <div class="bb-landing-content">
 
-      <button type="button" id="bb-landing-signup">
-        Get started for free <span>→</span>
-      </button>
+          <span class="bb-landing-pill">
+            ✦ MADE FOR STUDENT LIFE
+          </span>
 
-      <p class="bb-landing-note">No complicated spreadsheets. Just smarter money habits.</p>
-    </div>
+          <h1>
+            Make your money<br>
+            <span>make sense.</span>
+          </h1>
 
-    <div class="bb-landing-features">
-      <div><span>◈</span><strong>Track spending</strong><small>Know where every rupee goes.</small></div>
-      <div><span>◎</span><strong>Set budgets</strong><small>Stay in control of your money.</small></div>
-      <div><span>↗</span><strong>Build savings</strong><small>Make progress towards your goals.</small></div>
-    </div>
+          <p class="bb-landing-description">
+            Your money, your rules. Track expenses, plan budgets
+            and build better financial habits — all in one place.
+          </p>
 
-    <p class="bb-landing-footer">BUDGETBUDDY © 2026 · YOUR FINANCIAL COMPANION</p>
-  </section>
+          <button type="button" id="bb-landing-signup">
+            Get started for free <span>→</span>
+          </button>
 
-  <div id="bb-auth-card">
-    <div class="bb-auth-heading">
-      <span class="bb-auth-small-brand">BUDGETBUDDY ACCOUNT</span>
-      <h2 id="bb-auth-title">Welcome back 👋</h2>
-      <p id="bb-auth-description">Sign in to access your personal financial dashboard.</p>
-    </div>
+          <p class="bb-landing-note">
+            No complicated spreadsheets. Just smarter money habits.
+          </p>
 
-    <form id="bb-auth-form">
-      <div id="bb-auth-name-wrap" hidden>
-        <label>Your name
-          <input id="bb-auth-name" type="text" maxlength="40" autocomplete="name">
-        </label>
+        </div>
+
+        <div class="bb-landing-features">
+
+          <div>
+            <span>◈</span>
+            <strong>Track spending</strong>
+            <small>Know where every rupee goes.</small>
+          </div>
+
+          <div>
+            <span>◎</span>
+            <strong>Set budgets</strong>
+            <small>Stay in control of your money.</small>
+          </div>
+
+          <div>
+            <span>↗</span>
+            <strong>Build savings</strong>
+            <small>Make progress towards your goals.</small>
+          </div>
+
+        </div>
+
+        <p class="bb-landing-footer">
+          BUDGETBUDDY © 2026 · YOUR FINANCIAL COMPANION
+        </p>
+
+      </section>
+
+      <div id="bb-auth-card">
+
+        <div class="bb-auth-heading">
+          <span class="bb-auth-small-brand">
+            BUDGETBUDDY ACCOUNT
+          </span>
+
+          <h2 id="bb-auth-title">Welcome back 👋</h2>
+
+          <p id="bb-auth-description">
+            Sign in to access your personal financial dashboard.
+          </p>
+        </div>
+
+        <form id="bb-auth-form">
+
+          <div id="bb-auth-name-wrap" hidden>
+            <label>
+              Your name
+              <input
+                id="bb-auth-name"
+                type="text"
+                maxlength="40"
+                autocomplete="name"
+              >
+            </label>
+          </div>
+
+          <label>
+            Email address
+            <input
+              id="bb-auth-email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="you@example.com"
+            >
+          </label>
+
+          <label>
+            Password
+            <input
+              id="bb-auth-password"
+              type="password"
+              required
+              minlength="8"
+              autocomplete="current-password"
+              placeholder="At least 8 characters"
+            >
+          </label>
+
+          <button id="bb-auth-submit" type="submit">
+            Sign in
+          </button>
+
+          <p id="bb-auth-error" role="alert"></p>
+
+        </form>
+
+        <div id="bb-auth-switch">
+          New to BudgetBuddy?
+          <button type="button" id="bb-auth-toggle">
+            Create an account
+          </button>
+        </div>
+
+        <button type="button" id="bb-landing-login">
+          Already have an account? Sign in
+        </button>
+
+        <p class="bb-auth-terms">
+          By continuing, you agree to use BudgetBuddy responsibly.
+          Your financial records are personal.
+        </p>
+
       </div>
 
-      <label>Email address
-        <input id="bb-auth-email" type="email" required autocomplete="email" placeholder="you@example.com">
-      </label>
-
-      <label>Password
-        <input id="bb-auth-password" type="password" required minlength="8"
-          autocomplete="current-password" placeholder="At least 8 characters">
-      </label>
-
-      <button id="bb-auth-submit" type="submit">Sign in</button>
-      <p id="bb-auth-error" role="alert"></p>
-    </form>
-
-    <div id="bb-auth-switch">
-      New to BudgetBuddy?
-      <button type="button" id="bb-auth-toggle">Create an account</button>
     </div>
-
-    <button type="button" id="bb-landing-login">Already have an account? Sign in</button>
-    <p class="bb-auth-terms">By continuing, you agree to use BudgetBuddy responsibly. Your financial records are personal.</p>
-  </div>
-</div>
-
+  `;
 
   document.body.appendChild(overlay);
 
+  /* ---------- ELEMENT REFERENCES ---------- */
+
   let signupMode = false;
 
-  const title = document.querySelector("#bb-auth-title");
-  const description = document.querySelector("#bb-auth-description");
-  const nameWrap = document.querySelector("#bb-auth-name-wrap");
-  const nameInput = document.querySelector("#bb-auth-name");
-  const emailInput = document.querySelector("#bb-auth-email");
-  const passwordInput = document.querySelector("#bb-auth-password");
-  const submitButton = document.querySelector("#bb-auth-submit");
-  const errorBox = document.querySelector("#bb-auth-error");
-  const toggleButton = document.querySelector("#bb-auth-toggle");
-  const switchBox = document.querySelector("#bb-auth-switch");
-   // Prevent login form flash while restoring an existing session.
-const hasSavedToken = Boolean(API.getToken());
+  const title = $("bb-auth-title");
+  const description = $("bb-auth-description");
+  const nameWrap = $("bb-auth-name-wrap");
+  const nameInput = $("bb-auth-name");
+  const emailInput = $("bb-auth-email");
+  const passwordInput = $("bb-auth-password");
+  const submitButton = $("bb-auth-submit");
+  const errorBox = $("bb-auth-error");
+  const switchBox = $("bb-auth-switch");
+  const authForm = $("bb-auth-form");
 
-if (hasSavedToken) {
-  title.textContent = "Welcome back 👋";
-  description.textContent = "Restoring your session...";
-  document.querySelector("#bb-auth-form").hidden = true;
-  switchBox.hidden = true;
-}
+  /* ---------- AUTHENTICATION MODE ---------- */
 
   function setMode(isSignup) {
-    signupMode = isSignup;
-    title.textContent = signupMode ? "Create your account ✨" : "Welcome back 👋";
+    signupMode = Boolean(isSignup);
+
+    title.textContent = signupMode
+      ? "Create your account ✨"
+      : "Welcome back 👋";
+
     description.textContent = signupMode
       ? "Start building better money habits today."
       : "Sign in to access your personal financial dashboard.";
+
     nameWrap.hidden = !signupMode;
     nameInput.required = signupMode;
-    passwordInput.autocomplete = signupMode ? "new-password" : "current-password";
-    submitButton.textContent = signupMode ? "Create account" : "Sign in";
+
+    passwordInput.autocomplete = signupMode
+      ? "new-password"
+      : "current-password";
+
+    submitButton.textContent = signupMode
+      ? "Create account"
+      : "Sign in";
+
     switchBox.innerHTML = signupMode
       ? 'Already have an account? <button type="button" id="bb-auth-toggle">Sign in</button>'
       : 'New to BudgetBuddy? <button type="button" id="bb-auth-toggle">Create an account</button>';
 
-    switchBox.querySelector("button").addEventListener("click", () => {
-      errorBox.textContent = "";
-      setMode(!signupMode);
-    });
+    errorBox.textContent = "";
   }
+
+  // Use delegated handling because the toggle button is recreated.
+  switchBox.addEventListener("click", (event) => {
+    if (event.target.closest("#bb-auth-toggle")) {
+      setMode(!signupMode);
+    }
+  });
+
+  /* ---------- LANDING PAGE BUTTONS ---------- */
+
+  $("bb-landing-signup").addEventListener("click", () => {
+    setMode(true);
+    nameInput.focus();
+  });
+
+  $("bb-landing-login").addEventListener("click", () => {
+    setMode(false);
+    emailInput.focus();
+  });
+
+  /* ---------- LOGOUT BUTTON ---------- */
+
+  function addLogoutButton() {
+    const header = document.querySelector(".topbar");
+
+    if (!header || document.querySelector("#bb-logout")) return;
+
+    const logout = document.createElement("button");
+
+    logout.id = "bb-logout";
+    logout.type = "button";
+    logout.title = "Sign out";
+    logout.setAttribute("aria-label", "Sign out of BudgetBuddy");
+
+    logout.innerHTML = `
+      <svg width="19" height="19" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 17l5-5-5-5"/>
+        <path d="M15 12H3"/>
+        <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+      </svg>
+    `;
+
+    Object.assign(logout.style, {
+      width: "40px",
+      height: "40px",
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: "12px",
+      border: "1px solid rgba(255,255,255,0.12)",
+      background: "rgba(255,255,255,0.06)",
+      color: "#c4a5ff",
+      cursor: "pointer",
+      marginLeft: "10px",
+      transition: "all 0.2s ease"
+    });
+
+    logout.addEventListener("mouseenter", () => {
+      logout.style.background = "rgba(255,90,120,0.15)";
+      logout.style.color = "#ff718c";
+    });
+
+    logout.addEventListener("mouseleave", () => {
+      logout.style.background = "rgba(255,255,255,0.06)";
+      logout.style.color = "#c4a5ff";
+    });
+
+    logout.addEventListener("click", () => {
+      if (!confirm("Sign out of BudgetBuddy?")) return;
+
+      API.logout();
+      window.location.reload();
+    });
+
+    const profileButton = header.querySelector("#profile-button");
+
+    if (profileButton) {
+      profileButton.insertAdjacentElement("afterend", logout);
+    } else {
+      header.appendChild(logout);
+    }
+  }
+
+  /* ---------- COMPLETE LOGIN / SIGNUP ---------- */
 
   async function completeAuthentication(result) {
     if (!result?.token) {
-      throw new Error("The server did not return an authentication token.");
+      throw new Error(
+        "The server did not return an authentication token."
+      );
     }
 
     API.saveToken(result.token);
@@ -2226,81 +2658,23 @@ if (hasSavedToken) {
 
     overlay.remove();
     style.remove();
-    window.dispatchEvent(new Event("budgetbuddy:authenticated"));
 
+    addLogoutButton();
 
-
-const header = document.querySelector(".topbar");
-
-if (header && !document.querySelector("#bb-logout")) {
-  const logout = document.createElement("button");
-
-  logout.id = "bb-logout";
-  logout.type = "button";
-  logout.title = "Sign out";
-  logout.setAttribute("aria-label", "Sign out of BudgetBuddy");
-
-  logout.innerHTML = `
-    <svg width="19" height="19" viewBox="0 0 24 24"
-         fill="none" stroke="currentColor" stroke-width="1.8"
-         stroke-linecap="round" stroke-linejoin="round">
-      <path d="M10 17l5-5-5-5"/>
-      <path d="M15 12H3"/>
-      <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
-    </svg>
-  `;
-
-  Object.assign(logout.style, {
-    width: "40px",
-    height: "40px",
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: "12px",
-    border: "1px solid rgba(255,255,255,0.12)",
-    background: "rgba(255,255,255,0.06)",
-    color: "#c4a5ff",
-    cursor: "pointer",
-    marginLeft: "10px",
-    transition: "all 0.2s ease"
-  });
-
-  logout.addEventListener("mouseenter", () => {
-    logout.style.background = "rgba(255,90,120,0.15)";
-    logout.style.color = "#ff718c";
-  });
-
-  logout.addEventListener("mouseleave", () => {
-    logout.style.background = "rgba(255,255,255,0.06)";
-    logout.style.color = "#c4a5ff";
-  });
-
-  logout.addEventListener("click", () => {
-    if (!confirm("Sign out of BudgetBuddy?")) return;
-    API.logout();
-    window.location.reload();
-  });
-
-  const profileButton = header.querySelector("#profile-button");
-
-  if (profileButton) {
-    profileButton.insertAdjacentElement("afterend", logout);
-  } else {
-    header.appendChild(logout);
-  }
-}
-
+    window.dispatchEvent(
+      new Event("budgetbuddy:authenticated")
+    );
 
     console.log("BudgetBuddy authentication successful.");
   }
 
-  document.querySelector("#bb-auth-toggle").addEventListener("click", () => {
-    setMode(!signupMode);
-  });
+  /* ---------- LOGIN / SIGNUP FORM ---------- */
 
-  document.querySelector("#bb-auth-form").addEventListener("submit", async (event) => {
+  authForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+
     errorBox.textContent = "";
+
     submitButton.disabled = true;
     submitButton.textContent = "Please wait...";
 
@@ -2308,46 +2682,81 @@ if (header && !document.querySelector("#bb-logout")) {
     const password = passwordInput.value;
 
     try {
-      const result = signupMode
-        ? await API.register({
-            name: nameInput.value.trim(),
-            email,
-            password
-          })
-        : await API.login({ email, password });
+      let result;
+
+      if (signupMode) {
+        const name = nameInput.value.trim();
+
+        if (!name) {
+          throw new Error("Please enter your name.");
+        }
+
+        result = await API.register({
+          name,
+          email,
+          password
+        });
+      } else {
+        result = await API.login({
+          email,
+          password
+        });
+      }
 
       await completeAuthentication(result);
+
     } catch (error) {
-      errorBox.textContent = error.message || "Authentication failed.";
+      console.error("Authentication failed:", error);
+
+      errorBox.textContent =
+        error.message || "Authentication failed. Please try again.";
+
       submitButton.disabled = false;
-      submitButton.textContent = signupMode ? "Create account" : "Sign in";
+
+      submitButton.textContent = signupMode
+        ? "Create account"
+        : "Sign in";
     }
   });
+
+  /* ---------- RESTORE EXISTING SESSION ---------- */
 
   async function checkExistingSession() {
     if (!API.getToken()) return;
 
+    title.textContent = "Welcome back 👋";
+    description.textContent = "Restoring your session...";
+
+    authForm.hidden = true;
+    switchBox.hidden = true;
+    $("bb-landing-login").hidden = true;
+
     try {
       const profile = await API.getProfile();
+
       await completeAuthentication({
         token: API.getToken(),
         user: profile.user
       });
-    } catch {
-  API.clearToken();
 
-  // Show login only if the saved session is invalid.
-  document.querySelector("#bb-auth-form").hidden = false;
-  switchBox.hidden = false;
-  title.textContent = "Welcome back 👋";
-  description.textContent =
-    "Sign in to access your personal financial dashboard.";
-}
+    } catch (error) {
+      console.warn("Saved session is invalid:", error);
+
+      API.clearToken();
+
+      authForm.hidden = false;
+      switchBox.hidden = false;
+      $("bb-landing-login").hidden = false;
+
+      setMode(false);
+
+      toast("Your session expired. Please sign in again.");
+    }
   }
 
   checkExistingSession();
-})();
 
+})();
 
 /* ==========================================
    BUDGETBUDDY — MONGODB FRONTEND INTEGRATION
