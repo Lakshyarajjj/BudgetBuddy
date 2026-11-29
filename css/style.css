@@ -1030,3 +1030,7 @@ select:focus {
   }
 }
 
+#bb-sync-status {
+  display: none !important;
+}
+
