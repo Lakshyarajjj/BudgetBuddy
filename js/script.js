@@ -1379,10 +1379,13 @@ function renderGoals() {
   $("goals-list").innerHTML = data.goals.length
     ? data.goals
         .map((goal) => {
-          const percent = Math.min(
-            100,
-            (Number(goal.saved || 0) / Number(goal.target || 1)) * 100,
-          );
+          const savedPaise = Math.round(Number(goal.saved || 0) * 100);
+const targetPaise = Math.round(Number(goal.target || 1) * 100);
+
+const percent = Math.min(
+  100,
+  (savedPaise / Math.max(1, targetPaise)) * 100,
+);
 
           return `
               <article class="goal-card">
@@ -1467,7 +1470,10 @@ document.addEventListener("click", (event) => {
       return toast("Not enough available balance for this contribution.");
     }
 
-    goal.saved += amount;
+    const currentSavedPaise = Math.round(Number(goal.saved || 0) * 100);
+   const contributionPaise = Math.round(amount * 100);
+
+goal.saved = (currentSavedPaise + contributionPaise) / 100;
 
     saveData();
 
