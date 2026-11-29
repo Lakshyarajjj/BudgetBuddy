@@ -2156,20 +2156,34 @@ if (hasSavedToken) {
     style.remove();
     window.dispatchEvent(new Event("budgetbuddy:authenticated"));
 
-    const topActions = document.querySelector(".top-actions");
-    if (topActions && !document.querySelector("#bb-logout")) {
-      const logout = document.createElement("button");
-      logout.id = "bb-logout";
-      logout.type = "button";
-      logout.className = "icon-button";
-      logout.textContent = "Logout";
-      logout.addEventListener("click", () => {
-        if (!confirm("Sign out of BudgetBuddy?")) return;
-        API.logout();
-        window.location.reload();
-      });
-      topActions.prepend(logout);
-    }
+
+const header = document.querySelector(".topbar");
+
+if (header && !document.querySelector("#bb-logout")) {
+  const logout = document.createElement("button");
+
+  logout.id = "bb-logout";
+  logout.type = "button";
+  logout.className = "icon-button";
+  logout.textContent = "Logout";
+  logout.title = "Sign out of BudgetBuddy";
+
+  logout.addEventListener("click", () => {
+    if (!confirm("Sign out of BudgetBuddy?")) return;
+
+    API.logout();
+    window.location.reload();
+  });
+
+  const profileButton = header.querySelector("#profile-button");
+
+  if (profileButton) {
+    profileButton.insertAdjacentElement("afterend", logout);
+  } else {
+    header.appendChild(logout);
+  }
+}
+
 
     console.log("BudgetBuddy authentication successful.");
   }
