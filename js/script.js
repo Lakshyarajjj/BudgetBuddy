@@ -701,12 +701,21 @@ function renderTransactionList(containerId, list, type) {
 function renderDashboard() {
   const total = totals();
 
-  const spent = monthSpent();
-  const budget = Number(data.monthlyBudget) || 0;
 
-  const remaining = budget - spent;
+const spent = monthSpent();
+const budget = Number(data.monthlyBudget) || 0;
 
-  const percent = budget > 0 ? Math.min(100, (spent / budget) * 100) : 0;
+// Perform financial calculations in integer paise.
+const spentPaise = Math.round(spent * 100);
+const budgetPaise = Math.round(budget * 100);
+
+const remaining = (budgetPaise - spentPaise) / 100;
+
+const percent =
+  budgetPaise > 0
+    ? Math.min(100, (spentPaise / budgetPaise) * 100)
+    : 0;
+
 
   $("dashboard-balance").textContent = money(total.balance);
 
