@@ -2157,6 +2157,7 @@ if (hasSavedToken) {
     window.dispatchEvent(new Event("budgetbuddy:authenticated"));
 
 
+
 const header = document.querySelector(".topbar");
 
 if (header && !document.querySelector("#bb-logout")) {
@@ -2164,13 +2165,46 @@ if (header && !document.querySelector("#bb-logout")) {
 
   logout.id = "bb-logout";
   logout.type = "button";
-  logout.className = "icon-button";
-  logout.textContent = "Logout";
-  logout.title = "Sign out of BudgetBuddy";
+  logout.title = "Sign out";
+  logout.setAttribute("aria-label", "Sign out of BudgetBuddy");
+
+  logout.innerHTML = `
+    <svg width="19" height="19" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 17l5-5-5-5"/>
+      <path d="M15 12H3"/>
+      <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+    </svg>
+  `;
+
+  Object.assign(logout.style, {
+    width: "40px",
+    height: "40px",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: "12px",
+    border: "1px solid rgba(255,255,255,0.12)",
+    background: "rgba(255,255,255,0.06)",
+    color: "#c4a5ff",
+    cursor: "pointer",
+    marginLeft: "10px",
+    transition: "all 0.2s ease"
+  });
+
+  logout.addEventListener("mouseenter", () => {
+    logout.style.background = "rgba(255,90,120,0.15)";
+    logout.style.color = "#ff718c";
+  });
+
+  logout.addEventListener("mouseleave", () => {
+    logout.style.background = "rgba(255,255,255,0.06)";
+    logout.style.color = "#c4a5ff";
+  });
 
   logout.addEventListener("click", () => {
     if (!confirm("Sign out of BudgetBuddy?")) return;
-
     API.logout();
     window.location.reload();
   });
