@@ -6,7 +6,7 @@
 const API_BASE_URL = (() => {
   const configured = window.BUDGETBUDDY_API_URL ||
     document.querySelector('meta[name="budgetbuddy-api-url"]')?.content ||
-    "http://localhost:5000/api";
+    "https://budgetbuddy-x9jk.onrender.com/api";
   return String(configured).trim().replace(/\/$/, "");
 })();
 
