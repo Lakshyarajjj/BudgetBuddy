@@ -2100,6 +2100,15 @@ initialize();
   const errorBox = document.querySelector("#bb-auth-error");
   const toggleButton = document.querySelector("#bb-auth-toggle");
   const switchBox = document.querySelector("#bb-auth-switch");
+   // Prevent login form flash while restoring an existing session.
+const hasSavedToken = Boolean(API.getToken());
+
+if (hasSavedToken) {
+  title.textContent = "Welcome back 👋";
+  description.textContent = "Restoring your session...";
+  document.querySelector("#bb-auth-form").hidden = true;
+  switchBox.hidden = true;
+}
 
   function setMode(isSignup) {
     signupMode = isSignup;
@@ -2205,8 +2214,15 @@ initialize();
         user: profile.user
       });
     } catch {
-      API.clearToken();
-    }
+  API.clearToken();
+
+  // Show login only if the saved session is invalid.
+  document.querySelector("#bb-auth-form").hidden = false;
+  switchBox.hidden = false;
+  title.textContent = "Welcome back 👋";
+  description.textContent =
+    "Sign in to access your personal financial dashboard.";
+}
   }
 
   checkExistingSession();
